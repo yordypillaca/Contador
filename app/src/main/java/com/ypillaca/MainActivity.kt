@@ -36,6 +36,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun ComparadorEstados(modifier: Modifier = Modifier) {
+    var isBlocked by rememberSaveable { mutableStateOf(false) }
+    
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -59,9 +61,42 @@ fun ComparadorEstados(modifier: Modifier = Modifier) {
             )
         }
 
-        ContadorEfemero()
+        Button(
+            onClick = { isBlocked = !isBlocked },
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFF9C27B0)
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                text = if (isBlocked) "Desbloquear" else "Bloquear",
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium
+            )
+        }
 
-        ContadorPersistente()
+        if (isBlocked) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = "⛔",
+                    fontSize = 20.sp
+                )
+                Text(
+                    text = "Contador bloqueado",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Red
+                )
+            }
+        }
+
+        ContadorEfemero(isBlocked = isBlocked)
+
+        ContadorPersistente(isBlocked = isBlocked)
 
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -81,7 +116,7 @@ fun ComparadorEstados(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun ContadorEfemero() {
+fun ContadorEfemero(isBlocked: Boolean) {
     var contador by remember { mutableIntStateOf(0) }
     
     Row(
@@ -92,13 +127,15 @@ fun ContadorEfemero() {
         Text(
             text = "Ephemeral (remember): $contador",
             fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = if (isBlocked) Color.Gray else Color.Unspecified
         )
         Button(
-            onClick = { contador++ },
+            onClick = { if (!isBlocked) contador++ },
+            enabled = !isBlocked,
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFA8D5EBE)
+                containerColor = if (isBlocked) Color.Gray else Color(0xFA8D5EBE)
             )
         ) {
             Text("+1")
@@ -107,7 +144,7 @@ fun ContadorEfemero() {
 }
 
 @Composable
-fun ContadorPersistente() {
+fun ContadorPersistente(isBlocked: Boolean) {
     var contador by rememberSaveable { mutableIntStateOf(0) }
     
     Row(
@@ -118,13 +155,15 @@ fun ContadorPersistente() {
         Text(
             text = "Persistente (rememberSaveable): $contador",
             fontSize = 16.sp,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
+            color = if (isBlocked) Color.Gray else Color.Unspecified
         )
         Button(
-            onClick = { contador++ },
+            onClick = { if (!isBlocked) contador++ },
+            enabled = !isBlocked,
             shape = RoundedCornerShape(20.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFA8D5EBE)
+                containerColor = if (isBlocked) Color.Gray else Color(0xFA8D5EBE)
             )
         ) {
             Text("+1")
